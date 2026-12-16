@@ -20,7 +20,10 @@ if (!isset($_SESSION["index_number"])) {
 $student_id = $_SESSION["index_number"];
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $candidate_id = $_POST["candidate"];
+    $candidate_id = $_POST["candidate"] ?? null;
+    if ($candidate_id === null) {
+        die("No candidate was selected.");
+    }
     $sql = "INSERT INTO external_affairs_votes (student_id, candidate_id) VALUES ('$student_id', '$candidate_id')";
     if (mysqli_query($conn, $sql)) {
         header("Location: thank_you.php");
@@ -31,6 +34,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 $sql = "SELECT * FROM external_affairs_candidates";
 $result = mysqli_query($conn, $sql);
 $candidates = mysqli_fetch_all($result, MYSQLI_ASSOC);
+$placeholder_count = max(0, 4 - count($candidates));
 ?>
 
 <!DOCTYPE html>
@@ -60,7 +64,10 @@ $candidates = mysqli_fetch_all($result, MYSQLI_ASSOC);
         .candidate-card { background-color: rgba(255,255,255,0.95); border-radius: 12px; padding: 15px; text-align: center; width: 240px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); transition: transform 0.2s, border 0.2s; border: 2px solid transparent; }
         .candidate-card:hover { transform: scale(1.01); border-color: #007bff; }
         .candidate-card img { width: 180px; height: 180px; object-fit: cover; border-radius: 10px; background-color: #eee; display: block; margin: 0 auto; }
+        .candidate-placeholder { border: 2px dashed rgba(0, 123, 255, 0.45); }
+        .placeholder-photo { width: 180px; height: 180px; display: flex; align-items: center; justify-content: center; margin: 0 auto; border-radius: 10px; background-color: #e9eef5; color: #667085; font-size: 14px; }
         .candidate-card h3 { margin-top: 12px; font-size: 18px; color: #333; }
+        .placeholder-note { margin-top: 10px; color: #667085; font-size: 13px; }
         .radio-label { 
         display: flex;
          align-items: center;
@@ -104,26 +111,33 @@ $candidates = mysqli_fetch_all($result, MYSQLI_ASSOC);
     <form method="POST" action="exaffairs.php">
         <div class="candidates-row">
             <?php foreach ($candidates as $candidate): ?>
+            <?php
+            $photo_path = str_replace('\\', '/', $candidate['photo']);
+            if (strpos($photo_path, '/') === false) {
+                $photo_path = 'exaffairs_images/' . $photo_path;
+            }
+            ?>
             <div class="candidate-card">
-                <img src="exaffairs_images/<?php echo $candidate['photo']; ?>" alt="<?php echo $candidate['candidate_name']; ?>">
-                <h3><?php echo $candidate['candidate_name']; ?></h3>
+                <img src="<?php echo htmlspecialchars($photo_path, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($candidate['candidate_name'], ENT_QUOTES, 'UTF-8'); ?>">
+                <h3><?php echo htmlspecialchars($candidate['candidate_name'], ENT_QUOTES, 'UTF-8'); ?></h3>
                 <label class="radio-label">
-                    <input type="radio" name="candidate" value="<?php echo $candidate['candidate_id']; ?>" required>
+                    <input type="radio" name="candidate" value="<?php echo htmlspecialchars($candidate['candidate_id'], ENT_QUOTES, 'UTF-8'); ?>" required>
                     Vote for this candidate
                 </label>
             </div>
             <?php endforeach; ?>
 
-            <div class="candidate-card">
-                <img src="images/candidate2.jpg" alt="Jane Doe">
-                <h3>Jane Doe</h3>
-                <label class="radio-label">
-                    <input type="radio" name="candidate" value="999" required>
-                    Vote for this candidate
-                </label>
+            <?php for ($i = 1; $i <= $placeholder_count; $i++): ?>
+            <div class="candidate-card candidate-placeholder">
+                <div class="placeholder-photo" role="img" aria-label="Candidate photo placeholder">Photo pending</div>
+                <h3>Candidate <?php echo count($candidates) + $i; ?></h3>
+                <p class="placeholder-note">Candidate details to be added</p>
             </div>
+            <?php endfor; ?>
         </div>
-        <button type="submit" class="submit-btn">Submit Vote ✓</button>
+        <?php if (!empty($candidates)): ?>
+            <button type="submit" class="submit-btn">Submit Vote ✓</button>
+        <?php endif; ?>
     </form>
 
     <footer>UPSA Voting Site &copy; 2023</footer>

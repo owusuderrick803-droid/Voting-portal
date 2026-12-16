@@ -52,6 +52,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <button type="submit">Submit</button>
     </form>
 
+    <hr>
+
     <footer>UPSA Voting Site &copy; 2023</footer>
 
 </body>

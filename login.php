@@ -51,7 +51,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <input type="text" id="index_number" name="index_number" maxlength="8" placeholder="Enter Index Number" required>
         <button type="submit">Login</button>
     </form>
-
+    <hr>
     <footer>UPSA Voting Site &copy; 2023</footer>
 
 </body>

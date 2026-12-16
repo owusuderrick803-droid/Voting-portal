@@ -46,6 +46,7 @@ if ($result === false) {
 }
 
 $candidates = mysqli_fetch_all($result, MYSQLI_ASSOC);
+$placeholder_count = max(0, 4 - count($candidates));
 ?>
 
 <!DOCTYPE html>
@@ -76,7 +77,10 @@ $candidates = mysqli_fetch_all($result, MYSQLI_ASSOC);
         .candidate-card { background-color: rgba(255,255,255,0.95); border-radius: 12px; padding: 15px; text-align: center; width: 240px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); transition: transform 0.2s, border 0.2s; border: 2px solid transparent; }
         .candidate-card:hover { transform: scale(1.01); border-color: #007bff; }
         .candidate-card img { width: 180px; height: 180px; object-fit: cover; border-radius: 10px; background-color: #eee; display: block; margin: 0 auto; }
+        .candidate-placeholder { border-style: dashed; border-color: rgba(0, 123, 255, 0.45); }
+        .placeholder-photo { width: 180px; height: 180px; display: flex; align-items: center; justify-content: center; margin: 0 auto; border-radius: 10px; background-color: #e9eef5; color: #667085; font-size: 14px; }
         .candidate-card h3 { margin-top: 12px; font-size: 18px; color: #333; }
+        .placeholder-note { margin-top: 10px; color: #667085; font-size: 13px; }
         .radio-label { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; font-weight: bold; cursor: pointer; color: #007bff; padding: 8px 10px; border-radius: 8px; background-color: #f0f7ff; margin-top: 10px; }
         .radio-label input[type="radio"] { transform: scale(1.2); cursor: pointer; accent-color: #007bff; }
         .next-btn { display: block; margin: 0 auto; padding: 15px 60px; background-color: #007bff; color: white; border: none; border-radius: 10px; font-size: 20px; cursor: pointer; transition: background-color 0.3s; }
@@ -109,15 +113,28 @@ $candidates = mysqli_fetch_all($result, MYSQLI_ASSOC);
                 <p class="instruction">No candidates are available for this position yet.</p>
             <?php else: ?>
                 <?php foreach ($candidates as $candidate): ?>
+                <?php
+                $photo_path = str_replace('\\', '/', $candidate['photo']);
+                if (strpos($photo_path, '/') === false) {
+                    $photo_path = 'ec_images/' . $photo_path;
+                }
+                ?>
                 <div class="candidate-card">
-                    <img src="ec_images/<?php echo htmlspecialchars($candidate['photo']); ?>" alt="<?php echo htmlspecialchars($candidate['candidate_name']); ?>">
-                    <h3><?php echo htmlspecialchars($candidate['candidate_name']); ?></h3>
+                    <img src="<?php echo htmlspecialchars($photo_path, ENT_QUOTES, 'UTF-8'); ?>" alt="<?php echo htmlspecialchars($candidate['candidate_name'], ENT_QUOTES, 'UTF-8'); ?>">
+                    <h3><?php echo htmlspecialchars($candidate['candidate_name'], ENT_QUOTES, 'UTF-8'); ?></h3>
                     <label class="radio-label">
-                        <input type="radio" name="candidate" value="<?php echo htmlspecialchars($candidate['candidate_id']); ?>" required>
+                        <input type="radio" name="candidate" value="<?php echo htmlspecialchars($candidate['candidate_id'], ENT_QUOTES, 'UTF-8'); ?>" required>
                         Vote for this candidate
                     </label>
                 </div>
                 <?php endforeach; ?>
+                <?php for ($i = 1; $i <= $placeholder_count; $i++): ?>
+                <div class="candidate-card candidate-placeholder">
+                    <div class="placeholder-photo" role="img" aria-label="Candidate photo placeholder">Photo pending</div>
+                    <h3>Candidate <?php echo count($candidates) + $i; ?></h3>
+                    <p class="placeholder-note">Candidate details to be added</p>
+                </div>
+                <?php endfor; ?>
             <?php endif; ?>
         </div>
 
